@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/app
+      NEXTAUTH_SECRET: testsecret123456789012345678901234
+      APP_URL: http://localhost:3000
+      APP_NAME: Wrapper App
+      GOOGLE_CLIENT_ID: test
+      GOOGLE_CLIENT_SECRET: test
+      RESEND_API_KEY: test
+      EMAIL_FROM: test@example.com
+      TWILIO_ACCOUNT_SID: test
+      TWILIO_AUTH_TOKEN: test
+      TWILIO_FROM_NUMBER: "+10000000000"
+      STRIPE_SECRET_KEY: sk_test
+      STRIPE_PUBLISHABLE_KEY: pk_test
+      STRIPE_WEBHOOK_SECRET: whsec_test
+      STRIPE_PRICE_PRO: price_test
+      OPENAI_API_KEY: test
+      BLOG_INGEST_SECRET: blogsecret
+      CONTACT_EMAIL: support@example.com
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: app
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v3
+        with:
+          version: 8
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: 'pnpm'
+      - run: pnpm install
+      - run: pnpm prisma migrate deploy
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm exec playwright install --with-deps
+      - run: pnpm e2e
+        env:
+          RUN_E2E: 'false'
+          PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
+        continue-on-error: true

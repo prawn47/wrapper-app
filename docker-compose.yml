@@ -1,0 +1,43 @@
+version: '3.9'
+services:
+  app:
+    build: .
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/app
+      REDIS_URL: redis://cache:6379
+      NEXTAUTH_URL: http://localhost:3000
+      NEXTAUTH_SECRET: changemechangemechangemechangeme
+      APP_URL: http://localhost:3000
+      APP_NAME: Wrapper App
+      GOOGLE_CLIENT_ID: your-google-client-id
+      GOOGLE_CLIENT_SECRET: your-google-client-secret
+      RESEND_API_KEY: your-resend-key
+      EMAIL_FROM: no-reply@example.com
+      TWILIO_ACCOUNT_SID: your-twilio-sid
+      TWILIO_AUTH_TOKEN: your-twilio-token
+      TWILIO_FROM_NUMBER: '+10000000000'
+      STRIPE_SECRET_KEY: sk_test
+      STRIPE_PUBLISHABLE_KEY: pk_test
+      STRIPE_WEBHOOK_SECRET: whsec_test
+      STRIPE_PRICE_PRO: price_test
+      OPENAI_API_KEY: sk-openai
+      BLOG_INGEST_SECRET: changeme
+      CONTACT_EMAIL: support@example.com
+    ports:
+      - '3000:3000'
+    depends_on:
+      - db
+      - cache
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: app
+    ports:
+      - '5432:5432'
+  cache:
+    image: redis:7-alpine
+    ports:
+      - '6379:6379'
